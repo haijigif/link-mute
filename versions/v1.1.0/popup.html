@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Blocker - リンクブロック管理</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-title-row">
+        <span class="logo" aria-hidden="true">🚫</span>
+        <div>
+          <h1 class="title">Link Blocker</h1>
+          <p class="subtitle">検索結果＆ページ内リンクをブロック</p>
+        </div>
+      </div>
+      <span id="ruleCountBadge" class="count-badge">0件</span>
+    </header>
+
+    <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+
+    <!-- 最上部: ホバー表示クイック切替 -->
+    <section class="card card-quick-hover">
+      <div class="section-header-row">
+        <h2 class="section-title">リンク上の「🚫 ブロック」表示</h2>
+        <span id="hoverModeStatusBadge" class="hover-mode-badge" data-mode="off">OFF</span>
+      </div>
+      <div class="segmented-control" role="group" aria-label="リンクホバー時の表示モード">
+        <button id="hoverModeOffBtn" type="button" class="segment-btn" data-hover-mode="off">
+          OFF（非表示）
+        </button>
+        <button id="hoverModeAltBtn" type="button" class="segment-btn" data-hover-mode="alt">
+          Altキー時のみ
+        </button>
+        <button id="hoverModeAlwaysBtn" type="button" class="segment-btn" data-hover-mode="always">
+          常時ON
+        </button>
+      </div>
+      <p id="hoverModeHint" class="quick-hint">
+        通常時は表示しません（ページ上で <code>Alt + B</code> でも即切替）
+      </p>
+    </section>
+
+    <!-- 1. 現在のページをワンクリック登録 -->
+    <section class="card">
+      <h2 class="section-title">現在のページ</h2>
+      <div id="currentSiteBox" class="current-site-box">
+        <div id="currentSiteDomain" class="current-site-domain">読み込み中...</div>
+        <div id="currentSiteUrl" class="current-site-url"></div>
+      </div>
+      <div id="currentBlockedBanner" class="current-blocked-banner" hidden>
+        <span id="currentBlockedText">🚫 ブロック中</span>
+        <button id="unblockCurrentBtn" type="button" class="btn btn-danger btn-sm">
+          ブロック中 — 解除する
+        </button>
+      </div>
+      <div id="currentActionButtons" class="btn-row">
+        <button id="blockCurrentDomainBtn" type="button" class="btn btn-primary">
+          🚫 このドメインをブロック
+        </button>
+        <button id="blockCurrentUrlBtn" type="button" class="btn btn-secondary">
+          🚫 このURLのみブロック
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 手動追加フォーム -->
+    <section class="card">
+      <h2 class="section-title">手動でブロックリストに追加</h2>
+      <form id="manualAddForm" class="add-form">
+        <input
+          id="manualInput"
+          type="text"
+          class="input"
+          placeholder="例: example.com または https://example.com/spam"
+          autocomplete="off"
+        />
+        <div class="add-form-controls">
+          <select id="manualModeSelect" class="select" aria-label="ブロック種別">
+            <option value="domain">ドメイン全体</option>
+            <option value="url">URL前方一致</option>
+          </select>
+          <button type="submit" class="btn btn-primary">追加</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. 登録済みブロックリスト一覧 -->
+    <section class="card">
+      <div class="section-header-row">
+        <h2 class="section-title">登録済みブロックリスト</h2>
+        <div class="section-header-actions">
+          <button id="toggleBulkBtn" type="button" class="btn-link">一括入出力</button>
+          <button id="clearAllBtn" type="button" class="btn-link btn-link-danger">全削除</button>
+        </div>
+      </div>
+
+      <div id="bulkPanel" class="bulk-panel" hidden>
+        <p class="bulk-help">
+          1行につき1件入力します。ドメインはそのまま（例: <code>example.com</code>）、URL前方一致は先頭に <code>url:</code> を付けます（例: <code>url:https://example.com/ads</code>）。
+        </p>
+        <textarea
+          id="bulkTextarea"
+          class="bulk-textarea"
+          rows="4"
+          placeholder="example.com&#10;url:https://spam.example.net/article"
+        ></textarea>
+        <div class="btn-row">
+          <button id="exportBulkBtn" type="button" class="btn btn-secondary btn-sm">
+            現在のリストを表示
+          </button>
+          <button id="copyBulkBtn" type="button" class="btn btn-secondary btn-sm">
+            コピー
+          </button>
+          <button id="importBulkBtn" type="button" class="btn btn-primary btn-sm">
+            インポートして追加
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <input
+          id="filterInput"
+          type="search"
+          class="input input-sm"
+          placeholder="登録済みリストを検索..."
+          autocomplete="off"
+        />
+      </div>
+
+      <ul id="rulesList" class="rules-list"></ul>
+      <p id="emptyRulesMessage" class="empty-message" hidden>
+        登録されているブロックルールはありません。
+      </p>
+    </section>
+
+    <!-- 4. 動作設定トグル -->
+    <section class="card">
+      <h2 class="section-title">動作設定</h2>
+
+      <div class="setting-row">
+        <label for="oneClickModeSelect" class="setting-label">
+          ワンクリック登録のデフォルト単位
+        </label>
+        <select id="oneClickModeSelect" class="select select-sm">
+          <option value="domain">ドメイン全体</option>
+          <option value="url">個別URL</option>
+        </select>
+      </div>
+
+      <label class="toggle-row">
+        <span>Google検索結果でブロック対象を折りたたむ</span>
+        <input id="collapseSearchResultsToggle" type="checkbox" class="toggle-input" />
+      </label>
+
+      <label class="toggle-row">
+        <span>ブロック対象ページを直接開いた時に上部警告バーを表示</span>
+        <input id="warnDirectNavigationToggle" type="checkbox" class="toggle-input" />
+      </label>
+
+      <p class="shortcut-note">
+        ショートカット: ページ上で <code>Alt + B</code> を押すとホバー表示の ON / OFF を即切り替えできます。リンク上の右クリックメニューからも登録できます。
+      </p>
+    </section>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

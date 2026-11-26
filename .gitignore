@@ -1,0 +1,11 @@
+# OS生成ファイル
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 一時ファイル・ログ
+*.log
+*.tmp
+
+# ローカル専用ルール（GitHubへアップロードしない）
+GEMINI.md

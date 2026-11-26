@@ -1,0 +1,349 @@
+/* Blocked link appearance */
+a[data-lb-blocked="true"] {
+  opacity: 0.6 !important;
+  text-decoration: line-through !important;
+  text-decoration-color: #dc2626 !important;
+  background-color: rgba(220, 38, 38, 0.08) !important;
+  border-radius: 3px !important;
+  cursor: not-allowed !important;
+}
+
+/* Inline badge shown beside blocked links */
+.lb-blocked-badge {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-left: 5px !important;
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background-color: #fef2f2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #b91c1c !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  vertical-align: middle !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+
+.lb-blocked-badge-text {
+  color: #b91c1c !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+.lb-unblock-inline-btn {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #f87171 !important;
+  color: #b91c1c !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.lb-unblock-inline-btn:hover {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* Search result card states */
+.lb-search-result-blocked {
+  position: relative !important;
+}
+
+.lb-search-collapsed > :not(.lb-search-blocked-banner) {
+  display: none !important;
+}
+
+.lb-search-blocked-banner {
+  all: initial;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 10px 14px !important;
+  margin: 6px 0 10px 0 !important;
+  border-radius: 8px !important;
+  background-color: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  border-left: 4px solid #dc2626 !important;
+  color: #991b1b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+.lb-search-banner-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  color: #991b1b !important;
+  font-size: 13px !important;
+}
+
+.lb-search-banner-label strong {
+  font-weight: 700 !important;
+  color: #b91c1c !important;
+}
+
+.lb-banner-target {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size: 12px !important;
+  background-color: #fee2e2 !important;
+  padding: 1px 6px !important;
+  border-radius: 4px !important;
+  word-break: break-all !important;
+}
+
+.lb-search-banner-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.lb-toggle-preview-btn,
+.lb-unblock-btn {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease !important;
+}
+
+.lb-toggle-preview-btn {
+  background-color: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  color: #374151 !important;
+}
+
+.lb-toggle-preview-btn:hover {
+  background-color: #f3f4f6 !important;
+}
+
+.lb-unblock-btn {
+  background-color: #dc2626 !important;
+  border: 1px solid #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.lb-unblock-btn:hover {
+  background-color: #b91c1c !important;
+}
+
+/* One-click block button on Google search results */
+.lb-search-block-btn {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  margin-left: 8px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.lb-search-block-btn:hover {
+  background-color: #fef2f2 !important;
+  border-color: #f87171 !important;
+  color: #b91c1c !important;
+}
+
+/* Floating hover pill for general pages */
+.lb-hover-pill {
+  all: initial;
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  display: none !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 5px !important;
+  border-radius: 999px !important;
+  background-color: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+}
+
+.lb-hover-pill[data-visible="true"] {
+  display: inline-flex !important;
+}
+
+.lb-hover-btn-primary,
+.lb-hover-btn-alt,
+.lb-hover-btn-off {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.lb-hover-btn-primary {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.lb-hover-btn-primary:hover {
+  background-color: #ef4444 !important;
+}
+
+.lb-hover-btn-alt {
+  background-color: #374151 !important;
+  color: #e5e7eb !important;
+}
+
+.lb-hover-btn-alt:hover {
+  background-color: #4b5563 !important;
+}
+
+.lb-hover-btn-off {
+  background-color: transparent !important;
+  border: 1px solid #4b5563 !important;
+  color: #cbd5e1 !important;
+  padding: 2px 7px !important;
+  font-size: 10.5px !important;
+}
+
+.lb-hover-btn-off:hover {
+  background-color: #4b5563 !important;
+  border-color: #9ca3af !important;
+  color: #ffffff !important;
+}
+
+/* Top warning banner when navigating directly to a blocked page */
+.lb-direct-warning-bar {
+  all: initial;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 18px !important;
+  background-color: #991b1b !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  box-sizing: border-box !important;
+}
+
+.lb-direct-warning-text {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.lb-direct-warning-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.lb-direct-btn {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+}
+
+.lb-direct-btn:hover {
+  background-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.lb-direct-btn-unblock {
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #991b1b !important;
+}
+
+.lb-direct-btn-unblock:hover {
+  background-color: #fee2e2 !important;
+}
+
+/* Toast notification */
+.lb-toast {
+  all: initial;
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  z-index: 2147483647 !important;
+  max-width: 380px !important;
+  padding: 10px 14px !important;
+  border-radius: 8px !important;
+  background-color: #111827 !important;
+  border: 1px solid #374151 !important;
+  color: #f9fafb !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+  pointer-events: none !important;
+}
+
+.lb-toast[data-visible="true"] {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
