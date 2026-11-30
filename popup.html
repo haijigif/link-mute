@@ -14,7 +14,7 @@
         <div>
           <div class="title-line">
             <h1 class="title">Link Blocker</h1>
-            <span id="versionBadge" class="version-badge">v1.3.0</span>
+            <span id="versionBadge" class="version-badge">v1.4.0</span>
           </div>
           <p class="subtitle">検索結果＆ページ内リンクをブロック</p>
         </div>
@@ -23,6 +23,18 @@
     </header>
 
     <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+
+    <!-- アップデート通知バナー（新バージョン検出時のみ表示） -->
+    <section id="updateBanner" class="update-banner" hidden>
+      <div class="update-banner-text">
+        <strong id="updateBannerTitle">🆕 新しいバージョンがあります</strong>
+        <span id="updateBannerSub" class="update-banner-sub"></span>
+      </div>
+      <div class="update-banner-actions">
+        <button id="openReleasePageBtn" type="button" class="btn btn-update btn-sm">ダウンロード</button>
+        <button id="dismissUpdateBtn" type="button" class="btn btn-secondary btn-sm">非表示</button>
+      </div>
+    </section>
 
     <!-- 最上部: ホバー表示クイック切替 -->
     <section class="card card-quick-hover">
@@ -167,6 +179,18 @@
         <span>ブロック対象ページを直接開いた時に上部警告バーを表示</span>
         <input id="warnDirectNavigationToggle" type="checkbox" class="toggle-input" />
       </label>
+
+      <label class="toggle-row">
+        <span>新しいリリース（アップデート）を自動で確認して通知する</span>
+        <input id="checkUpdatesToggle" type="checkbox" class="toggle-input" />
+      </label>
+
+      <div class="update-check-row">
+        <button id="checkUpdatesNowBtn" type="button" class="btn btn-secondary btn-sm">
+          アップデートを今すぐ確認
+        </button>
+        <span id="updateCheckStatus" class="update-status-text">未確認</span>
+      </div>
 
       <p class="shortcut-note">
         ショートカット: ページ上で <code>Alt + B</code> を押すとホバー表示の ON / OFF を即切り替えできます。リンク上の右クリックメニューからも登録できます。

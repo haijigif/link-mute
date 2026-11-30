@@ -5,6 +5,7 @@
   if (!Shared) return;
 
   const {
+    UPDATE_CONFIG,
     extractTargetUrl,
     matchBlockedRule,
     getState,
@@ -12,13 +13,22 @@
     importRules,
     removeRule,
     clearAllRules,
-    updateSettings
+    updateSettings,
+    normalizeVersion,
+    compareVersions,
+    getUpdateInfo,
+    dismissUpdateVersion
   } = Shared;
 
   const els = {
     versionBadge: document.getElementById('versionBadge'),
     ruleCountBadge: document.getElementById('ruleCountBadge'),
     statusMessage: document.getElementById('statusMessage'),
+    updateBanner: document.getElementById('updateBanner'),
+    updateBannerTitle: document.getElementById('updateBannerTitle'),
+    updateBannerSub: document.getElementById('updateBannerSub'),
+    openReleasePageBtn: document.getElementById('openReleasePageBtn'),
+    dismissUpdateBtn: document.getElementById('dismissUpdateBtn'),
     hoverModeStatusBadge: document.getElementById('hoverModeStatusBadge'),
     hoverModeOffBtn: document.getElementById('hoverModeOffBtn'),
     hoverModeAltBtn: document.getElementById('hoverModeAltBtn'),
@@ -47,10 +57,14 @@
     oneClickModeSelect: document.getElementById('oneClickModeSelect'),
     hideBlockedSearchResultsToggle: document.getElementById('hideBlockedSearchResultsToggle'),
     collapseSearchResultsToggle: document.getElementById('collapseSearchResultsToggle'),
-    warnDirectNavigationToggle: document.getElementById('warnDirectNavigationToggle')
+    warnDirectNavigationToggle: document.getElementById('warnDirectNavigationToggle'),
+    checkUpdatesToggle: document.getElementById('checkUpdatesToggle'),
+    checkUpdatesNowBtn: document.getElementById('checkUpdatesNowBtn'),
+    updateCheckStatus: document.getElementById('updateCheckStatus')
   };
 
   let currentState = { blockedRules: [], settings: {} };
+  let currentUpdateInfo = {};
   let activeTabTarget = null;
   let activeMatchedRule = null;
   let statusTimer = null;
@@ -233,10 +247,67 @@
     els.hideBlockedSearchResultsToggle.checked = Boolean(s.hideBlockedSearchResults);
     els.collapseSearchResultsToggle.checked = Boolean(s.collapseSearchResults);
     els.warnDirectNavigationToggle.checked = Boolean(s.warnDirectNavigation);
+    els.checkUpdatesToggle.checked = s.checkUpdates !== false;
+  }
+
+  function getCurrentExtensionVersion() {
+    try {
+      const manifest = chrome.runtime.getManifest();
+      return normalizeVersion((manifest && manifest.version) || '') || '1.4.0';
+    } catch (_) {
+      return '1.4.0';
+    }
+  }
+
+  function formatCheckedTime(timestamp) {
+    if (!timestamp) return '';
+    try {
+      const d = new Date(timestamp);
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${m}/${day} ${hh}:${mm}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderUpdateBanner() {
+    const currentVer = getCurrentExtensionVersion();
+    const info = currentUpdateInfo || {};
+    const latestVer = normalizeVersion(info.latestVersion || '');
+    const hasUpdate = Boolean(latestVer) && compareVersions(latestVer, currentVer) > 0;
+    const isDismissed = hasUpdate && info.dismissedVersion === latestVer;
+
+    if (hasUpdate && !isDismissed) {
+      els.updateBanner.hidden = false;
+      els.updateBannerTitle.textContent = `🆕 新しいバージョン v${latestVer} が公開されました`;
+      els.updateBannerSub.textContent = `現在: v${currentVer}（ダウンロードページを開けます）`;
+    } else {
+      els.updateBanner.hidden = true;
+    }
+
+    const timeLabel = formatCheckedTime(info.checkedAt);
+    const timeSuffix = timeLabel ? ` (${timeLabel})` : '';
+    if (hasUpdate) {
+      els.updateCheckStatus.textContent = `新バージョン v${latestVer} あり${timeSuffix}`;
+    } else if (info.lastStatus === 'up-to-date') {
+      els.updateCheckStatus.textContent = `最新です (v${currentVer})${timeSuffix}`;
+    } else if (info.lastStatus === 'unavailable') {
+      els.updateCheckStatus.textContent = `公開後に自動確認されます${timeSuffix}`;
+    } else if (info.lastStatus === 'error') {
+      els.updateCheckStatus.textContent = `確認失敗${timeSuffix}`;
+    } else {
+      els.updateCheckStatus.textContent = '未確認';
+    }
   }
 
   async function refresh() {
-    currentState = await getState();
+    const [state, updateInfo] = await Promise.all([getState(), getUpdateInfo()]);
+    currentState = state;
+    currentUpdateInfo = updateInfo;
+    renderUpdateBanner();
     renderCurrentPageSection();
     renderRulesList();
     renderSettings();
@@ -422,9 +493,50 @@
       });
     });
 
+    els.openReleasePageBtn.addEventListener('click', () => {
+      const targetUrl =
+        (currentUpdateInfo && currentUpdateInfo.releaseUrl) || UPDATE_CONFIG.RELEASES_URL;
+      chrome.tabs.create({ url: targetUrl }).catch(() => {});
+    });
+
+    els.dismissUpdateBtn.addEventListener('click', async () => {
+      if (currentUpdateInfo && currentUpdateInfo.latestVersion) {
+        await dismissUpdateVersion(currentUpdateInfo.latestVersion);
+        await refresh();
+      } else {
+        els.updateBanner.hidden = true;
+      }
+    });
+
+    els.checkUpdatesToggle.addEventListener('change', async () => {
+      await updateSettings({ checkUpdates: els.checkUpdatesToggle.checked });
+    });
+
+    els.checkUpdatesNowBtn.addEventListener('click', async () => {
+      els.checkUpdatesNowBtn.disabled = true;
+      els.updateCheckStatus.textContent = '確認中...';
+      try {
+        const res = await chrome.runtime.sendMessage({ type: 'CHECK_FOR_UPDATES' });
+        await refresh();
+        if (res && res.hasUpdate && res.latestVersion) {
+          showStatus(`🆕 新しいバージョン v${res.latestVersion} が公開されています`, 'info');
+        } else if (res && res.ok) {
+          showStatus(`最新バージョン (v${res.currentVersion}) を使用中です`, 'success');
+        } else if (res && res.status === 'unavailable') {
+          showStatus('リリース情報を取得できませんでした（非公開中または未公開）', 'info');
+        } else {
+          showStatus('アップデートの確認に失敗しました', 'error');
+        }
+      } catch (_) {
+        showStatus('アップデートの確認に失敗しました', 'error');
+      } finally {
+        els.checkUpdatesNowBtn.disabled = false;
+      }
+    });
+
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== 'local') return;
-      if (changes.blockedRules || changes.settings) {
+      if (changes.blockedRules || changes.settings || changes.updateInfo) {
         refresh();
       }
     });

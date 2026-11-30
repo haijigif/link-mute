@@ -4,7 +4,7 @@
 
 ## 1. バージョン表記の更新＆旧バージョン保存ルール
 
-1. **変更前のバックアップ必須**: コードやドキュメントを変更する前に、必ず現在の拡張機能ファイル一式を `versions/v<現在のバージョン>/` フォルダへ保存する（`versions/`, `.agents/`, `GEMINI.md` 自体は除外する）。
+1. **変更前のバックアップ必須**: コードやドキュメントを変更する前に、必ず現在の拡張機能ファイル一式（`manifest.json`, `icon-128.png`, `LICENSE`, `shared.js`, `background.js`, `content.js`, `content.css`, `popup.html`, `popup.css`, `popup.js`, `test-page.html`, `README.md`）を `versions/v<現在のバージョン>/` フォルダへ保存する（`versions/`, `.agents/`, `GEMINI.md`, `.git/`, `.gitignore` 自体は除外する）。
 2. **変更ごとのバージョンアップ必須**: 変更を加えるたびに `manifest.json` の `"version"` を必ず引き上げる（機能追加・UI改善はマイナー `1.x.0`、修正・微調整はパッチ `1.x.y`）。
 3. **UI・README 同期**: ポップアップのバージョン表示（`chrome.runtime.getManifest().version` 連動）および `README.md` の変更履歴を毎回更新する。
 
@@ -16,6 +16,7 @@
    - ホバー表示の初期設定は `OFF`（非表示）を維持する。
    - ポップアップ**最上部**で `OFF（非表示）` / `Altキー時のみ` / `常時ON` を1クリック切替できるUIを維持する。
    - ホバーピル内の `× OFF` ボタンと `Alt + B` ショートカットによる即切替を維持する。
+4. **アップデート通知の維持**: GitHub Releases 連携による定期・起動時アップデート確認、デスクトップ通知、ポップアップ最上部バナー、および手動確認ボタンを維持する。
 
 ## 3. 実装規約
 

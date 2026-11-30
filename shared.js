@@ -7,14 +7,24 @@
     hoverTriggerMode: 'off',       // 'off' | 'alt' | 'always'
     hideBlockedSearchResults: true, // Google検索結果でブロック中のサイト自体を非表示にする
     collapseSearchResults: true,   // Google検索結果を表示した際に本文を折りたたむ
-    warnDirectNavigation: true     // ブロック対象ページを直接開いた場合に上部警告バーを表示
+    warnDirectNavigation: true,    // ブロック対象ページを直接開いた場合に上部警告バーを表示
+    checkUpdates: true             // GitHub Releases の新バージョンを自動確認して通知する
   });
 
   const VALID_HOVER_MODES = new Set(['off', 'alt', 'always']);
 
   const STORAGE_KEYS = Object.freeze({
     RULES: 'blockedRules',
-    SETTINGS: 'settings'
+    SETTINGS: 'settings',
+    UPDATE_INFO: 'updateInfo'
+  });
+
+  const UPDATE_CONFIG = Object.freeze({
+    REPO: 'haijigif/link-blocker',
+    LATEST_RELEASE_API: 'https://api.github.com/repos/haijigif/link-blocker/releases/latest',
+    RELEASES_URL: 'https://github.com/haijigif/link-blocker/releases',
+    CHECK_INTERVAL_MINUTES: 60 * 24,
+    MIN_AUTO_CHECK_INTERVAL_MS: 6 * 60 * 60 * 1000
   });
 
   const IGNORED_PROTOCOLS = new Set([
@@ -335,9 +345,73 @@
     return merged;
   }
 
+  /**
+   * バージョン文字列（例: "v1.4.0-beta"）から先頭の "v" やサフィックスを除いた "x.y.z" を返す。
+   */
+  function normalizeVersion(rawVersion) {
+    if (typeof rawVersion !== 'string') return '';
+    const cleaned = rawVersion.trim().replace(/^v/i, '').split(/[-+]/)[0];
+    return /^\d+(\.\d+)*$/.test(cleaned) ? cleaned : '';
+  }
+
+  /**
+   * 2つのセマンティックバージョンを比較する（a > b: 1, a < b: -1, 同値: 0）。
+   */
+  function compareVersions(a, b) {
+    const normA = normalizeVersion(a);
+    const normB = normalizeVersion(b);
+    if (!normA && !normB) return 0;
+    if (!normA) return -1;
+    if (!normB) return 1;
+
+    const partsA = normA.split('.').map(Number);
+    const partsB = normB.split('.').map(Number);
+    const maxLen = Math.max(partsA.length, partsB.length);
+
+    for (let i = 0; i < maxLen; i++) {
+      const numA = partsA[i] || 0;
+      const numB = partsB[i] || 0;
+      if (numA > numB) return 1;
+      if (numA < numB) return -1;
+    }
+    return 0;
+  }
+
+  /**
+   * 保存済みのアップデート確認情報を取得する。
+   */
+  async function getUpdateInfo() {
+    const result = await chrome.storage.local.get([STORAGE_KEYS.UPDATE_INFO]);
+    const info = result[STORAGE_KEYS.UPDATE_INFO];
+    return info && typeof info === 'object' ? info : {};
+  }
+
+  /**
+   * アップデート確認情報をマージして保存する。
+   */
+  async function saveUpdateInfo(partial) {
+    const prev = await getUpdateInfo();
+    const merged = {
+      ...prev,
+      ...(partial && typeof partial === 'object' ? partial : {})
+    };
+    await chrome.storage.local.set({ [STORAGE_KEYS.UPDATE_INFO]: merged });
+    return merged;
+  }
+
+  /**
+   * 指定バージョンのアップデート通知バナーを非表示として記録する。
+   */
+  async function dismissUpdateVersion(version) {
+    return saveUpdateInfo({
+      dismissedVersion: normalizeVersion(version) || version || ''
+    });
+  }
+
   global.LinkBlockerShared = Object.freeze({
     DEFAULT_SETTINGS,
     STORAGE_KEYS,
+    UPDATE_CONFIG,
     extractTargetUrl,
     normalizeRuleInput,
     matchBlockedRule,
@@ -346,6 +420,11 @@
     importRules,
     removeRule,
     clearAllRules,
-    updateSettings
+    updateSettings,
+    normalizeVersion,
+    compareVersions,
+    getUpdateInfo,
+    saveUpdateInfo,
+    dismissUpdateVersion
   });
 })(globalThis);
