@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "LinkMute - Link & Search Result Blocker"
+  },
+  "extDescription": {
+    "message": "Block specific domains or URLs in Google Search and across any webpage with one-click controls and clear blocked indicators."
+  },
+  "actionTitle": {
+    "message": "LinkMute - Manage Blocked Links"
+  }
+}

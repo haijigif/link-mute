@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkMute 動作テストページ</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 20px 60px;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+    .section {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .section h2 {
+      font-size: 16px;
+      margin: 0 0 10px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 6px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin: 8px 0;
+    }
+    .mock-search .g {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .mock-search .g h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      color: #1a0dab;
+    }
+    .mock-search .cite {
+      font-size: 12px;
+      color: #006621;
+      margin-bottom: 4px;
+    }
+    .mock-search .snippet {
+      margin: 0;
+      font-size: 13px;
+      color: #475569;
+    }
+    button.demo-btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.demo-btn:hover {
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <h1>LinkMute 動作テストページ</h1>
+  <div class="note">
+    <strong>ローカルHTMLでテストする場合のヒント：</strong>
+    Chrome の <code>chrome://extensions</code> で「LinkMute」の<strong>詳細</strong>を開き、
+    <strong>「ファイルの URL へのアクセスを許可する」</strong>を ON にしてからこのページをリロードしてください。<br />
+    リンクにマウスを合わせるか右クリック、または検索結果横の「🚫 ブロック」ボタンで登録すると、即座に「🚫 リンク先ブロック中」へ切り替わります。
+  </div>
+
+  <section class="section">
+    <h2>1. ページ内の通常リンク・サブドメイン・個別URLテスト</h2>
+    <ul>
+      <li>
+        ドメイン全体テスト対象:
+        <a href="https://spam-example.invalid/top">https://spam-example.invalid/top</a>
+      </li>
+      <li>
+        サブドメイン一致テスト:
+        <a href="https://sub.spam-example.invalid/campaign">https://sub.spam-example.invalid/campaign</a>
+      </li>
+      <li>
+        個別URL一致テスト（パス指定）:
+        <a href="https://news-example.invalid/ads/banner">https://news-example.invalid/ads/banner</a>
+        ／ 同じドメインの別ページ:
+        <a href="https://news-example.invalid/articles/123">https://news-example.invalid/articles/123</a>
+      </li>
+      <li>
+        Googleリダイレクト形式 (<code>/url?q=...</code>):
+        <a href="https://www.google.com/url?q=https://spam-example.invalid/redirected">Google経由リンク (spam-example.invalid)</a>
+      </li>
+      <li>
+        通常の安全なリンク（未登録）:
+        <a href="https://example.org/">https://example.org/</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section mock-search" data-lb-mock-search="true">
+    <h2>2. 疑似検索結果レイアウト（Google検索画面の挙動テスト）</h2>
+
+    <div class="g">
+      <div class="cite">https://spam-example.invalid › review</div>
+      <a href="https://spam-example.invalid/review">
+        <h3>スパムサイトの疑似検索結果タイトル</h3>
+      </a>
+      <p class="snippet">この検索結果の横にある「🚫 ブロック」を押すか、spam-example.invalid を登録するとカード自体が非表示になり、ヘッダーに「🚫 ブロック中 〇個を除く」が表示されます（押すと表示を切り替えられます）。</p>
+    </div>
+
+    <div class="g">
+      <div class="cite">https://www.google.com/url?q=https://ad-example.invalid/offer</div>
+      <a href="https://www.google.com/url?q=https://ad-example.invalid/offer">
+        <h3>GoogleリダイレクトURLを含む検索結果タイトル</h3>
+      </a>
+      <p class="snippet">Googleの /url?q=... 形式でも遷移先ドメインを自動展開してブロック判定します。</p>
+    </div>
+
+    <div class="g">
+      <div class="cite">https://example.com › guide</div>
+      <a href="https://example.com/guide">
+        <h3>通常の検索結果タイトル（ブロック対象外）</h3>
+      </a>
+      <p class="snippet">ブロックしていないサイトは通常通りクリックして遷移できます。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. 動的DOM追加（SPA / 無限スクロール想定テスト）</h2>
+    <p>ボタンを押すと後からリンクが追加されます。登録済みのドメインなら追加直後に自動でブロックされます。</p>
+    <button id="addDynamicLinkBtn" type="button" class="demo-btn">動的リンクを追加する</button>
+    <ul id="dynamicList"></ul>
+  </section>
+
+  <script>
+    let counter = 1;
+    document.getElementById('addDynamicLinkBtn').addEventListener('click', () => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `https://spam-example.invalid/dynamic/${counter}`;
+      a.textContent = `動的に追加されたリンク #${counter} (spam-example.invalid)`;
+      li.appendChild(a);
+      document.getElementById('dynamicList').appendChild(li);
+      counter++;
+    });
+  </script>
+</body>
+</html>

@@ -1,8 +1,24 @@
 [日本語](README.md) | [English](README.en.md)
 
-# LinkMute（特定リンク＆検索結果ブロッカー）`v1.5.0`
+# LinkMute（特定リンク＆検索結果ブロッカー）`v1.5.1`
 
 **LinkMute**（旧称：Link Blocker）は、Google検索結果と一般Webページ内の両方から、指定したドメイン・URLへのリンクをブロックし、ページ上に **「🚫 リンク先ブロック中」** を表示する Manifest V3 対応の Google Chrome 拡張機能です。
+
+## 📥 最新版のダウンロード
+
+**[▶ 最新リリース（GitHub Releases）から ZIP をダウンロード](https://github.com/haijigif/link-mute/releases/latest)**
+
+1. 上記リンクから **`link-mute-vX.Y.Z.zip`** をダウンロードして解凍（展開）します。
+2. Chrome で `chrome://extensions` を開き、右上の **「デベロッパー モード」** を ON にします。
+3. **「パッケージ化されていない拡張機能を読み込む」** から解凍したフォルダを選択します。
+
+## 🖼️ スクリーンショット
+
+### 検索画面での非表示＆ページ内リンクのブロック表示
+![検索画面＆ページ内リンクのブロック表示](docs/images/search-and-page-block.png)
+
+### 管理ポップアップ画面
+![LinkMute 管理ポップアップ画面](docs/images/popup-ui.png)
 
 ## 主な機能
 
@@ -55,8 +71,9 @@
 - `content.js` / `content.css` — ページ内リンクとGoogle検索結果の監視・ブロック処理・表示UI
 - `popup.html` / `popup.css` / `popup.js` — 管理ポップアップUI（アップデート通知バナー・ワンクリック登録・手動追加・検索・一括入出力・設定）
 - `test-page.html` — ローカル動作確認用テストページ
+- `docs/images/` — README 用スクリーンショット画像
 - `README.md` / `README.en.md` — 日本語・英語ドキュメント
-- `versions/` — 過去のバージョンのアーカイブ保存用フォルダ（`v1.0.0`〜`v1.4.1`）
+- `versions/` — 過去のバージョンのアーカイブ保存用フォルダ（`v1.0.0`〜`v1.5.0`）
 - `.agents/rules/project-rules.md` — 開発・バージョン管理ルール
 
 ## ライセンス
@@ -69,7 +86,9 @@
 
 ## バージョン履歴
 
-- **v1.5.0**:
+- **v1.5.1**:
+  - `README.md` / `README.en.md` の冒頭に「最新版のダウンロード」リンクとスクリーンショット画像（`docs/images/`）を追加。
+- **v1.5.0** (`versions/v1.5.0/`):
   - 拡張機能名をオリジナルの **LinkMute** に変更し、GitHub リポジトリ名も `haijigif/link-mute` へ変更。
   - **日本語・英語の複数言語対応**（`_locales` 対応およびポップアップ設定での手動言語切替）を追加。
   - 生成AIを活用して作成したプロジェクトであることを `README` およびポップアップ最下部に明記。

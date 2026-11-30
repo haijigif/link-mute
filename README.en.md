@@ -1,8 +1,24 @@
 [日本語](README.md) | [English](README.en.md)
 
-# LinkMute `v1.5.0`
+# LinkMute `v1.5.1`
 
 **LinkMute** (formerly *Link Blocker*) is a Manifest V3 Google Chrome extension that mutes/blocks links to specified domains or URLs both in Google Search results and on any general webpage, displaying clear **`🚫 Link Blocked`** indicators.
+
+## 📥 Download Latest Release
+
+**[▶ Download Latest ZIP from GitHub Releases](https://github.com/haijigif/link-mute/releases/latest)**
+
+1. Download **`link-mute-vX.Y.Z.zip`** from the link above and extract it.
+2. Open `chrome://extensions` in Google Chrome and enable **Developer mode** in the top-right corner.
+3. Click **Load unpacked** and select the extracted folder.
+
+## 🖼️ Screenshots
+
+### Search Result Hiding & In-Page Link Blocking
+![Search Result Hiding & In-Page Link Blocking](docs/images/search-and-page-block.png)
+
+### Management Popup UI
+![LinkMute Management Popup UI](docs/images/popup-ui.png)
 
 ## Key Features
 
@@ -51,7 +67,8 @@ This project was **built with generative AI (AI assistant)** through iterative d
 - `content.js` / `content.css` — Page & Google Search link scanner, click blocker, header toggle, and hover pill UI
 - `popup.html` / `popup.css` / `popup.js` — Management popup UI (update banner, quick hover switcher, one-click add, search, bulk import/export, settings)
 - `test-page.html` — Local test page
-- `versions/` — Archived snapshots of previous versions (`v1.0.0`–`v1.4.1`)
+- `docs/images/` — Screenshots for README documentation
+- `versions/` — Archived snapshots of previous versions (`v1.0.0`–`v1.5.0`)
 
 ## License
 
@@ -63,7 +80,9 @@ This project was **built with generative AI (AI assistant)** through iterative d
 
 ## Version History
 
-- **v1.5.0**:
+- **v1.5.1**:
+  - Added prominent latest-release download links and UI screenshots (`docs/images/`) to `README.md` and `README.en.md`.
+- **v1.5.0** (`versions/v1.5.0/`):
   - Renamed extension from *Link Blocker* to **LinkMute** and updated GitHub repository (`haijigif/link-mute`).
   - Added full **Japanese / English multilingual support** (`_locales` + in-popup language switcher: Auto / 日本語 / English).
   - Documented AI-assisted development in README and popup footer (`Built with AI · GPL-3.0`).
