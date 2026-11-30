@@ -1,4 +1,4 @@
-# Link Blocker（特定リンク＆検索結果ブロッカー）`v1.4.0`
+# Link Blocker（特定リンク＆検索結果ブロッカー）`v1.4.1`
 
 Google検索結果と一般Webページ内の両方から、指定したドメイン・URLへのリンクをブロックし、ページ上に **「🚫 リンク先ブロック中」** を表示する Manifest V3 対応の Google Chrome 拡張機能です。
 
@@ -39,22 +39,28 @@ Google検索結果と一般Webページ内の両方から、指定したドメ�
 
 - `manifest.json` — Manifest V3 設定ファイル
 - `icon-128.png` — 拡張機能およびデスクトップ通知用アイコン
-- `LICENSE` — ライセンス（MIT License）
+- `LICENSE` — ライセンス（GNU General Public License v3.0 / GPL-3.0）
 - `shared.js` — URL抽出・Googleリダイレクト展開・ルール照合・バージョン比較・ストレージ操作の共通処理
 - `background.js` — 右クリックメニュー登録・タブごとのバッジ更新・アップデート定期確認＆デスクトップ通知
 - `content.js` / `content.css` — ページ内リンクとGoogle検索結果の監視・ブロック処理・表示UI
 - `popup.html` / `popup.css` / `popup.js` — 管理ポップアップUI（アップデート通知バナー・ワンクリック登録・手動追加・検索・一括入出力・設定）
 - `test-page.html` — ローカル動作確認用テストページ
-- `versions/` — 過去のバージョンのアーカイブ保存用フォルダ（`v1.0.0`〜`v1.3.0`）
+- `versions/` — 過去のバージョンのアーカイブ保存用フォルダ（`v1.0.0`〜`v1.4.0`）
 - `.agents/rules/project-rules.md` — 開発・バージョン管理ルール
 
 ## ライセンス
 
-[MIT License](LICENSE)（Copyright (c) 2026 haijigif）
+[GNU General Public License v3.0（GPL-3.0）](LICENSE)（Copyright (c) 2026 haijigif）
+
+- 個人・一般利用を含め、誰でも無料で利用・複製・改変・再配布できます。
+- 改変して再配布する場合は、改変後のソースコードの公開と同一の GPL-3.0 ライセンスの適用が必須となります。
+- 本ソフトウェアは無保証（AS IS）で提供され、利用によって生じた損害について作者は責任を負いません。
 
 ## バージョン履歴
 
-- **v1.4.0**:
+- **v1.4.1**:
+  - ライセンスを MIT License から **GNU General Public License v3.0（GPL-3.0）** へ変更。
+- **v1.4.0** (`versions/v1.4.0/`):
   - 一般公開に向けて **MIT ライセンス（`LICENSE`）** と拡張機能アイコン（`icon-128.png`）を追加。
   - **アップデート通知機能（GitHub Releases 連携）** を追加（定期・起動時チェック、デスクトップ通知、ポップアップ最上部のダウンロード案内バナー、動作設定内の自動確認ON/OFF＆「今すぐ確認」ボタン）。
 - **v1.3.0** (`versions/v1.3.0/`):

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Link Blocker - 特定リンク＆検索結果ブロッカー",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "特定のドメインやURLへのリンクをGoogle検索結果と通常ページ内の両方でブロックし、「リンク先ブロック中」と表示します。ワンクリックで登録・解除できます。",
   "icons": {
     "128": "icon-128.png"
