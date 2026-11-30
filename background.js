@@ -2,6 +2,7 @@ importScripts('shared.js');
 
 const {
   UPDATE_CONFIG,
+  t,
   extractTargetUrl,
   addRule,
   normalizeVersion,
@@ -11,32 +12,43 @@ const {
   saveUpdateInfo
 } = globalThis.LinkBlockerShared;
 
-const UPDATE_ALARM_NAME = 'link-blocker-update-check';
-const UPDATE_NOTIFICATION_PREFIX = 'lb-update-';
+const UPDATE_ALARM_NAME = 'link-mute-update-check';
+const UPDATE_NOTIFICATION_PREFIX = 'lm-update-';
 
-const MENU_ITEMS = [
-  {
-    id: 'block-link-domain',
-    title: '🚫 このリンク先のドメインをブロックリストに登録',
-    contexts: ['link']
-  },
-  {
-    id: 'block-link-url',
-    title: '🚫 このリンク先のURLのみをブロックリストに登録',
-    contexts: ['link']
-  },
-  {
-    id: 'block-page-domain',
-    title: '🚫 このページのドメインをブロックリストに登録',
-    contexts: ['page']
+/**
+ * 現在の言語設定に合わせて右クリックメニューを登録・更新する。
+ */
+async function registerContextMenus() {
+  let lang = 'auto';
+  try {
+    const state = await getState();
+    lang = state.settings.language;
+  } catch (_) {
+    lang = 'auto';
   }
-];
 
-function registerContextMenus() {
+  const menuItems = [
+    {
+      id: 'block-link-domain',
+      title: t(lang, 'ctxBlockLinkDomain'),
+      contexts: ['link']
+    },
+    {
+      id: 'block-link-url',
+      title: t(lang, 'ctxBlockLinkUrl'),
+      contexts: ['link']
+    },
+    {
+      id: 'block-page-domain',
+      title: t(lang, 'ctxBlockPageDomain'),
+      contexts: ['page']
+    }
+  ];
+
   chrome.contextMenus.removeAll(() => {
-    for (const item of MENU_ITEMS) {
+    for (const item of menuItems) {
       chrome.contextMenus.create(item, () => {
-        // Ignore duplicate/startup errors during extension reload
+        // 拡張機能再読み込み時の重複エラー等を無視する
         void chrome.runtime.lastError;
       });
     }
@@ -132,8 +144,11 @@ async function checkForUpdates({ manual = false } = {}) {
       chrome.notifications.create(`${UPDATE_NOTIFICATION_PREFIX}${latestVersion}`, {
         type: 'basic',
         iconUrl: chrome.runtime.getURL('icon-128.png'),
-        title: 'Link Blocker のアップデートがあります',
-        message: `新しいバージョン v${latestVersion}（現在 v${currentVersion}）が公開されました。クリックしてダウンロードページを開きます。`,
+        title: t(settings.language, 'notifUpdateTitle'),
+        message: t(settings.language, 'notifUpdateMessage', {
+          latest: latestVersion,
+          current: currentVersion
+        }),
         priority: 1
       });
       notifiedVersion = latestVersion;
@@ -213,18 +228,26 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const result = await addRule(inputToRegister, mode);
 
   if (tab && typeof tab.id === 'number' && tab.id >= 0) {
+    const { settings } = await getState();
     let toastText = '';
     if (result.added && result.rule) {
-      toastText = `🚫 ブロック登録完了: ${result.rule.pattern}（リンク先ブロック中）`;
+      toastText = t(settings.language, 'toastRegistered', { pattern: result.rule.pattern });
     } else if (result.reason === 'duplicate' && result.rule) {
-      toastText = `既にブロックリストに登録済みです: ${result.rule.pattern}`;
+      toastText = t(settings.language, 'toastDuplicate', { pattern: result.rule.pattern });
     } else {
-      toastText = 'このリンク先はブロック対象として登録できません';
+      toastText = t(settings.language, 'toastInvalidTarget');
     }
 
     chrome.tabs
       .sendMessage(tab.id, { type: 'SHOW_TOAST', message: toastText })
       .catch(() => {});
+  }
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local') return;
+  if (changes.settings) {
+    registerContextMenus();
   }
 });
 

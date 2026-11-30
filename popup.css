@@ -596,3 +596,11 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.footer {
+  padding: 4px 2px 2px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 11px;
+  color: #64748b;
+}

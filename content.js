@@ -6,6 +6,8 @@
 
   const {
     DEFAULT_SETTINGS,
+    resolveLanguage,
+    t,
     extractTargetUrl,
     matchBlockedRule,
     getState,
@@ -16,6 +18,17 @@
 
   let currentRules = [];
   let currentSettings = { ...DEFAULT_SETTINGS };
+
+  /**
+   * 現在の設定言語に基づいて翻訳文字列を取得する。
+   */
+  function getActiveLanguage() {
+    return resolveLanguage(currentSettings.language);
+  }
+
+  function tr(key, params) {
+    return t(currentSettings.language, key, params);
+  }
   let isApplyingDomChanges = false;
   let scanScheduled = false;
   let scanTimer = null;
@@ -74,20 +87,22 @@
     if (!result) return;
 
     if (result.added && result.rule) {
-      showToast(`🚫 ブロック登録完了: ${result.rule.pattern}（リンク先ブロック中）`);
+      showToast(tr('toastRegistered', { pattern: result.rule.pattern }));
       await loadStateAndScan();
     } else if (result.reason === 'duplicate' && result.rule) {
-      showToast(`既にブロック対象です: ${result.rule.pattern}`);
+      showToast(tr('toastDuplicate', { pattern: result.rule.pattern }));
       await loadStateAndScan();
     } else {
-      showToast('このリンク先はブロック対象に登録できません');
+      showToast(tr('toastInvalidTarget'));
     }
   }
 
   async function handleRemoveRule(ruleId, label) {
     const result = await safeExtensionCall(() => removeRule(ruleId));
     if (result && result.removed) {
-      showToast(`✅ ブロックを解除しました${label ? `: ${label}` : ''}`);
+      showToast(
+        label ? tr('toastUnblockedWithLabel', { label }) : tr('toastUnblocked')
+      );
       await loadStateAndScan();
     }
   }
@@ -96,19 +111,19 @@
     const badge = document.createElement('span');
     badge.className = 'lb-blocked-badge';
     badge.setAttribute('data-lb-ui', 'true');
-    badge.title = `ブロック対象: ${rule.pattern}\n遷移先: ${targetInfo.href}`;
+    badge.title = tr('badgeTooltip', { pattern: rule.pattern, href: targetInfo.href });
 
     const textSpan = document.createElement('span');
     textSpan.className = 'lb-blocked-badge-text';
     textSpan.setAttribute('data-lb-ui', 'true');
-    textSpan.textContent = '🚫 リンク先ブロック中';
+    textSpan.textContent = tr('badgeBlocked');
 
     const unblockBtn = document.createElement('button');
     unblockBtn.type = 'button';
     unblockBtn.className = 'lb-unblock-inline-btn';
     unblockBtn.setAttribute('data-lb-ui', 'true');
-    unblockBtn.title = `${rule.pattern} のブロックを解除`;
-    unblockBtn.textContent = '解除';
+    unblockBtn.title = tr('btnUnblockTooltip', { pattern: rule.pattern });
+    unblockBtn.textContent = tr('btnUnblockShort');
     unblockBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -130,8 +145,14 @@
   }
 
   function ensureBadgeForAnchor(anchor, rule, targetInfo) {
+    const activeLang = getActiveLanguage();
     const existing = anchorToBadge.get(anchor);
-    if (existing && existing.isConnected && existing.dataset.lbRuleId === rule.id) {
+    if (
+      existing &&
+      existing.isConnected &&
+      existing.dataset.lbRuleId === rule.id &&
+      existing.dataset.lbLang === activeLang
+    ) {
       return;
     }
 
@@ -139,6 +160,7 @@
 
     const badge = createBlockedBadge(rule, targetInfo);
     badge.dataset.lbRuleId = rule.id;
+    badge.dataset.lbLang = activeLang;
 
     const parentTag = anchor.parentElement ? anchor.parentElement.tagName : '';
     if (INVALID_BADGE_PARENTS.has(parentTag) || !anchor.parentNode) {
@@ -156,7 +178,7 @@
     if (!anchor.getAttribute('data-lb-orig-title') && anchor.title) {
       anchor.setAttribute('data-lb-orig-title', anchor.title);
     }
-    anchor.title = `🚫 リンク先ブロック中 (${rule.pattern})`;
+    anchor.title = tr('badgeAnchorTitle', { pattern: rule.pattern });
 
     // 検索結果タイトル内のリンクなど、カード側バナーで十分な場合でもリンク自体はブロック表示を付与
     ensureBadgeForAnchor(anchor, rule, targetInfo);
@@ -171,7 +193,7 @@
       if (origTitle !== null) {
         anchor.title = origTitle;
         anchor.removeAttribute('data-lb-orig-title');
-      } else if (anchor.title.startsWith('🚫 リンク先ブロック中')) {
+      } else if (anchor.title.startsWith('🚫 ')) {
         anchor.removeAttribute('title');
       }
     }
@@ -249,7 +271,6 @@
       btn.type = 'button';
       btn.className = 'lb-search-block-btn';
       btn.setAttribute('data-lb-ui', 'true');
-      btn.textContent = '🚫 ブロック';
       if (mainLink.parentNode) {
         mainLink.insertAdjacentElement('afterend', btn);
       } else {
@@ -257,11 +278,12 @@
       }
     }
 
+    btn.textContent = tr('searchBlockBtn');
     const mode = currentSettings.oneClickMode === 'url' ? 'url' : 'domain';
     btn.title =
       mode === 'url'
-        ? `このURLをブロック: ${targetInfo.normalizedUrl}`
-        : `このドメインをブロック: ${targetInfo.displayTarget}`;
+        ? tr('searchBlockUrlTooltip', { target: targetInfo.normalizedUrl })
+        : tr('searchBlockDomainTooltip', { target: targetInfo.displayTarget });
 
     btn.onclick = (e) => {
       e.preventDefault();
@@ -289,7 +311,6 @@
 
       const prefix = document.createTextNode('🚫 ');
       const strong = document.createElement('strong');
-      strong.textContent = 'リンク先ブロック中';
       const openParen = document.createTextNode(' (');
       const targetSpan = document.createElement('span');
       targetSpan.className = 'lb-banner-target';
@@ -314,7 +335,6 @@
       unblockBtn.type = 'button';
       unblockBtn.className = 'lb-unblock-btn';
       unblockBtn.setAttribute('data-lb-ui', 'true');
-      unblockBtn.textContent = 'ブロック解除';
 
       actions.appendChild(toggleBtn);
       actions.appendChild(unblockBtn);
@@ -322,6 +342,11 @@
       banner.appendChild(label);
       banner.appendChild(actions);
       card.insertBefore(banner, card.firstChild);
+    }
+
+    const strongLabel = banner.querySelector('.lb-search-banner-label strong');
+    if (strongLabel) {
+      strongLabel.textContent = tr('searchBannerBlocked');
     }
 
     const targetSpan = banner.querySelector('.lb-banner-target');
@@ -342,14 +367,18 @@
     if (toggleBtn) {
       if (currentSettings.collapseSearchResults) {
         toggleBtn.style.removeProperty('display');
-        toggleBtn.textContent = shouldCollapse ? '内容を表示' : '折りたたむ';
+        toggleBtn.textContent = shouldCollapse
+          ? tr('searchBtnShow')
+          : tr('searchBtnCollapse');
         toggleBtn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
           const currentlyCollapsed = card.classList.contains('lb-search-collapsed');
           card.dataset.lbExpanded = currentlyCollapsed ? 'true' : 'false';
           card.classList.toggle('lb-search-collapsed', !currentlyCollapsed);
-          toggleBtn.textContent = currentlyCollapsed ? '折りたたむ' : '内容を表示';
+          toggleBtn.textContent = currentlyCollapsed
+            ? tr('searchBtnCollapse')
+            : tr('searchBtnShow');
         };
       } else {
         toggleBtn.style.setProperty('display', 'none', 'important');
@@ -358,6 +387,7 @@
 
     const unblockBtn = banner.querySelector('.lb-unblock-btn');
     if (unblockBtn) {
+      unblockBtn.textContent = tr('searchBtnUnblock');
       unblockBtn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -494,16 +524,18 @@
       toggleBtn.setAttribute('aria-pressed', String(showing));
       toggleBtn.setAttribute('data-showing', String(showing));
       toggleBtn.title = showing
-        ? 'クリックしてブロック中の検索結果を再び非表示にする'
-        : 'クリックしてブロック中の検索結果を表示する';
+        ? tr('searchHeaderTitleHide')
+        : tr('searchHeaderTitleShow');
     }
     if (textSpan) {
       textSpan.textContent = showing
-        ? `🚫 ブロック中 ${blockedCount}個を表示中`
-        : `🚫 ブロック中 ${blockedCount}個を除く`;
+        ? tr('searchHeaderShowingText', { count: blockedCount })
+        : tr('searchHeaderHidingText', { count: blockedCount });
     }
     if (actionSpan) {
-      actionSpan.textContent = showing ? '隠す' : '表示する';
+      actionSpan.textContent = showing
+        ? tr('searchHeaderActionHide')
+        : tr('searchHeaderActionShow');
     }
   }
 
@@ -549,13 +581,18 @@
     const existingBar = document.querySelector('.lb-direct-warning-bar');
     const pageTarget = extractTargetUrl(location.href);
     const rule = pageTarget ? matchBlockedRule(pageTarget, currentRules) : null;
+    const activeLang = getActiveLanguage();
 
     if (!rule || !currentSettings.warnDirectNavigation || dismissedDirectWarning) {
       if (existingBar) existingBar.remove();
       return;
     }
 
-    if (existingBar && existingBar.dataset.lbRuleId === rule.id) {
+    if (
+      existingBar &&
+      existingBar.dataset.lbRuleId === rule.id &&
+      existingBar.dataset.lbLang === activeLang
+    ) {
       return;
     }
     if (existingBar) existingBar.remove();
@@ -564,10 +601,11 @@
     bar.className = 'lb-direct-warning-bar';
     bar.setAttribute('data-lb-ui', 'true');
     bar.dataset.lbRuleId = rule.id;
+    bar.dataset.lbLang = activeLang;
 
     const text = document.createElement('span');
     text.className = 'lb-direct-warning-text';
-    text.textContent = `🚫 このページはブロックリストに登録されています（リンク先ブロック中: ${rule.pattern}）`;
+    text.textContent = tr('directWarningText', { pattern: rule.pattern });
 
     const actions = document.createElement('div');
     actions.className = 'lb-direct-warning-actions';
@@ -576,7 +614,7 @@
       const backBtn = document.createElement('button');
       backBtn.type = 'button';
       backBtn.className = 'lb-direct-btn';
-      backBtn.textContent = '前のページに戻る';
+      backBtn.textContent = tr('directWarningBack');
       backBtn.onclick = () => history.back();
       actions.appendChild(backBtn);
     }
@@ -584,13 +622,13 @@
     const unblockBtn = document.createElement('button');
     unblockBtn.type = 'button';
     unblockBtn.className = 'lb-direct-btn lb-direct-btn-unblock';
-    unblockBtn.textContent = 'ブロック解除';
+    unblockBtn.textContent = tr('searchBtnUnblock');
     unblockBtn.onclick = () => handleRemoveRule(rule.id, rule.pattern);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'lb-direct-btn';
-    closeBtn.textContent = '閉じる';
+    closeBtn.textContent = tr('directWarningClose');
     closeBtn.onclick = () => {
       dismissedDirectWarning = true;
       bar.remove();
@@ -696,7 +734,7 @@
     hoverPrimaryBtn.type = 'button';
     hoverPrimaryBtn.className = 'lb-hover-btn-primary';
     hoverPrimaryBtn.setAttribute('data-lb-ui', 'true');
-    hoverPrimaryBtn.textContent = '🚫 ブロック';
+    hoverPrimaryBtn.textContent = tr('hoverPrimaryBtn');
 
     hoverAltBtn = document.createElement('button');
     hoverAltBtn.type = 'button';
@@ -708,7 +746,7 @@
     hoverOffBtn.className = 'lb-hover-btn-off';
     hoverOffBtn.setAttribute('data-lb-ui', 'true');
     hoverOffBtn.textContent = '× OFF';
-    hoverOffBtn.title = 'ホバー時の「🚫ブロック」表示をOFFにする';
+    hoverOffBtn.title = tr('hoverOffTitle');
 
     hoverPrimaryBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -743,7 +781,7 @@
       if (updated) {
         currentSettings = updated;
       }
-      showToast('ホバー時の「🚫ブロック」表示をOFFにしました（右上アイコンまたは Alt+B で切替可能）');
+      showToast(tr('toastHoverOff'));
     });
 
     hoverPillEl.addEventListener('mouseenter', () => {
@@ -796,15 +834,19 @@
     activeHoverTarget = targetInfo;
 
     const isUrlDefault = currentSettings.oneClickMode === 'url';
-    hoverPrimaryBtn.textContent = '🚫 ブロック';
+    hoverPrimaryBtn.textContent = tr('hoverPrimaryBtn');
     hoverPrimaryBtn.title = isUrlDefault
-      ? `このURLをブロック: ${targetInfo.normalizedUrl}`
-      : `このドメインをブロック: ${targetInfo.displayTarget}`;
+      ? tr('searchBlockUrlTooltip', { target: targetInfo.normalizedUrl })
+      : tr('searchBlockDomainTooltip', { target: targetInfo.displayTarget });
 
-    hoverAltBtn.textContent = isUrlDefault ? 'ドメイン' : 'URLのみ';
+    hoverAltBtn.textContent = isUrlDefault ? tr('hoverAltDomain') : tr('hoverAltUrl');
     hoverAltBtn.title = isUrlDefault
-      ? `ドメイン全体 (${targetInfo.displayTarget}) をブロック`
-      : `このURL (${targetInfo.normalizedUrl}) のみブロック`;
+      ? tr('hoverAltDomainTooltip', { target: targetInfo.displayTarget })
+      : tr('hoverAltUrlTooltip', { target: targetInfo.normalizedUrl });
+
+    if (hoverOffBtn) {
+      hoverOffBtn.title = tr('hoverOffTitle');
+    }
 
     pill.setAttribute('data-visible', 'true');
 
@@ -902,13 +944,13 @@
             currentSettings = updated;
           }
           if (nextMode === 'always') {
-            showToast('ホバー時の「🚫ブロック」表示を【常時ON】にしました（Alt+B で切替）');
+            showToast(tr('toastShortcutOn'));
             if (lastHoveredAnchor && lastHoveredAnchor.isConnected) {
               tryShowHoverPill(lastHoveredAnchor);
             }
           } else {
             hideHoverPill();
-            showToast('ホバー時の「🚫ブロック」表示を【OFF】にしました（Alt+B で切替）');
+            showToast(tr('toastShortcutOff'));
           }
           return;
         }
@@ -972,7 +1014,11 @@
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
-    showToast(`🚫 リンク先ブロック中 (${blockedTarget || '対象リンク'}) — 遷移をブロックしました`);
+    showToast(
+      tr('toastNavigationBlocked', {
+        target: blockedTarget || 'URL'
+      })
+    );
   }
 
   function initNavigationBlocker() {

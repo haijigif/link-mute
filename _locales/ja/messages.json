@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "LinkMute - 特定リンク＆検索結果ブロッカー"
+  },
+  "extDescription": {
+    "message": "特定のドメインやURLへのリンクをGoogle検索結果と通常ページ内の両方でブロックし、「リンク先ブロック中」と表示します。ワンクリックで登録・解除できます。"
+  },
+  "actionTitle": {
+    "message": "LinkMute - リンクブロック管理"
+  }
+}
